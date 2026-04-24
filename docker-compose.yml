@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  terrain-generator:
+    build: .
+    image: terra3d:latest
+    container_name: terra3d-app
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+    networks:
+      - terra-network
+
+networks:
+  terra-network:
+    driver: bridge

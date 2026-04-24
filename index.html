@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terra3D — Realistic 3D Terrain Generator</title>
+  <meta name="description" content="Generate stunning, realistic 3D terrain models with customizable biomes, dimensions, and seeds. Interactive WebGL-powered terrain visualization." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Background gradient orbs -->
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="logo">
+      <svg class="logo-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4 24L10 14L16 18L22 8L28 24H4Z" fill="url(#mountain-grad)" />
+        <defs>
+          <linearGradient id="mountain-grad" x1="4" y1="24" x2="28" y2="8" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#4ade80"/>
+            <stop offset="50%" stop-color="#06b6d4"/>
+            <stop offset="100%" stop-color="#8b5cf6"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <span class="logo-text">Terra<span class="logo-accent">3D</span></span>
+    </div>
+    <div class="header-badge">
+      <span class="badge-dot"></span>
+      WebGL Powered
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <main class="main-layout">
+
+    <!-- Controls Panel -->
+    <aside class="controls-panel" id="controls-panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Terrain Parameters</h2>
+        <p class="panel-subtitle">Customize your world</p>
+      </div>
+
+      <div class="controls-form">
+
+        <!-- Map Dimensions -->
+        <div class="control-section">
+          <h3 class="section-label">
+            <svg viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="1" stroke="currentColor" stroke-width="1.5"/><path d="M2 6h12M6 2v12" stroke="currentColor" stroke-width="1.5"/></svg>
+            Map Dimensions
+          </h3>
+
+          <div class="input-group">
+            <label class="input-label" for="map-width">Map Width</label>
+            <div class="slider-wrapper">
+              <input type="range" id="map-width" class="slider" min="64" max="512" step="64" value="256" />
+              <div class="slider-value-pill" id="map-width-val">256</div>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label" for="map-height">Map Height</label>
+            <div class="slider-wrapper">
+              <input type="range" id="map-height" class="slider" min="64" max="512" step="64" value="256" />
+              <div class="slider-value-pill" id="map-height-val">256</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Seed -->
+        <div class="control-section">
+          <h3 class="section-label">
+            <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3l2 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            Random Seed
+          </h3>
+          <div class="seed-row">
+            <div class="input-group seed-input-group">
+              <input type="number" id="random-seed" class="text-input" value="42069" placeholder="Enter seed..." min="0" max="999999" />
+            </div>
+            <button class="dice-btn" id="dice-btn" title="Random Seed">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="2"/>
+                <circle cx="8" cy="8" r="1.5" fill="currentColor"/>
+                <circle cx="16" cy="8" r="1.5" fill="currentColor"/>
+                <circle cx="8" cy="16" r="1.5" fill="currentColor"/>
+                <circle cx="16" cy="16" r="1.5" fill="currentColor"/>
+                <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Biome Type -->
+        <div class="control-section">
+          <h3 class="section-label">
+            <svg viewBox="0 0 16 16" fill="none"><path d="M8 2C5 2 2 5 2 8s3 6 6 6 6-3 6-6-3-6-6-6z" stroke="currentColor" stroke-width="1.5"/><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="1.2" opacity="0.5"/></svg>
+            Biome Type
+          </h3>
+          <div class="biome-grid" id="biome-grid">
+            <button class="biome-card active" data-biome="alpine" id="biome-alpine">
+              <div class="biome-icon">🏔️</div>
+              <span class="biome-name">Alpine</span>
+              <span class="biome-desc">Snowy peaks</span>
+            </button>
+            <button class="biome-card" data-biome="desert" id="biome-desert">
+              <div class="biome-icon">🏜️</div>
+              <span class="biome-name">Desert</span>
+              <span class="biome-desc">Sandy dunes</span>
+            </button>
+            <button class="biome-card" data-biome="forest" id="biome-forest">
+              <div class="biome-icon">🌲</div>
+              <span class="biome-name">Forest</span>
+              <span class="biome-desc">Dense woodland</span>
+            </button>
+            <button class="biome-card" data-biome="volcanic" id="biome-volcanic">
+              <div class="biome-icon">🌋</div>
+              <span class="biome-name">Volcanic</span>
+              <span class="biome-desc">Lava fields</span>
+            </button>
+            <button class="biome-card" data-biome="arctic" id="biome-arctic">
+              <div class="biome-icon">🧊</div>
+              <span class="biome-name">Arctic</span>
+              <span class="biome-desc">Frozen tundra</span>
+            </button>
+            <button class="biome-card" data-biome="ocean" id="biome-ocean">
+              <div class="biome-icon">🌊</div>
+              <span class="biome-name">Ocean</span>
+              <span class="biome-desc">Island chains</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Advanced Settings -->
+        <div class="control-section">
+          <h3 class="section-label">
+            <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.5"/><path d="M8 2v2M8 12v2M2 8h2M12 8h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            Advanced
+          </h3>
+
+          <div class="input-group">
+            <label class="input-label" for="octaves">Noise Octaves <span class="input-hint">detail layers</span></label>
+            <div class="slider-wrapper">
+              <input type="range" id="octaves" class="slider" min="1" max="10" step="1" value="6" />
+              <div class="slider-value-pill" id="octaves-val">6</div>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label" for="scale">Terrain Scale <span class="input-hint">zoom level</span></label>
+            <div class="slider-wrapper">
+              <input type="range" id="scale" class="slider" min="50" max="500" step="10" value="200" />
+              <div class="slider-value-pill" id="scale-val">200</div>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label" for="height-scale">Height Scale <span class="input-hint">elevation</span></label>
+            <div class="slider-wrapper">
+              <input type="range" id="height-scale" class="slider" min="10" max="100" step="5" value="40" />
+              <div class="slider-value-pill" id="height-scale-val">40</div>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label" for="settlement-count">Settlements <span class="input-hint">human placements</span></label>
+            <div class="slider-wrapper">
+              <input type="range" id="settlement-count" class="slider" min="0" max="15" step="1" value="0" />
+              <div class="slider-value-pill" id="settlement-count-val">0</div>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label" for="erosion-intensity">Erosion Drops <span class="input-hint">thousands</span></label>
+            <div class="slider-wrapper">
+              <input type="range" id="erosion-intensity" class="slider" min="0" max="100" step="5" value="0" />
+              <div class="slider-value-pill" id="erosion-intensity-val">0</div>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label class="input-label" for="erosion-iterations">Erosion Iterations <span class="input-hint">simulation passes</span></label>
+            <div class="slider-wrapper">
+              <input type="range" id="erosion-iterations" class="slider" min="1" max="20" step="1" value="1" />
+              <div class="slider-value-pill" id="erosion-iterations-val">1</div>
+            </div>
+          </div>
+
+          <!-- Wireframe Toggle -->
+          <div class="toggle-row">
+            <label class="input-label" for="wireframe-toggle">Show Wireframe</label>
+            <label class="toggle-switch">
+              <input type="checkbox" id="wireframe-toggle" />
+              <span class="toggle-track">
+                <span class="toggle-thumb"></span>
+              </span>
+            </label>
+          </div>
+
+          <!-- Weather Toggle -->
+          <div class="toggle-row">
+            <label class="input-label" for="weather-toggle">Show Weather</label>
+            <label class="toggle-switch">
+              <input type="checkbox" id="weather-toggle" checked />
+              <span class="toggle-track">
+                <span class="toggle-thumb"></span>
+              </span>
+            </label>
+          </div>
+
+          <!-- Rotate Toggle -->
+          <div class="toggle-row">
+            <label class="input-label" for="rotate-toggle">Auto Rotate</label>
+            <label class="toggle-switch">
+              <input type="checkbox" id="rotate-toggle" checked />
+              <span class="toggle-track">
+                <span class="toggle-thumb"></span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Generate Button -->
+        <button class="generate-btn" id="generate-btn">
+          <span class="generate-btn-inner">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none">
+              <path d="M12 3L3 9l9 3 9-3-9-6zM3 15l9 3 9-3M3 9v6l9 3 9-3V9" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+            Generate Terrain
+          </span>
+          <div class="btn-shimmer"></div>
+        </button>
+
+      </div>
+    </aside>
+
+    <!-- Viewport -->
+    <section class="viewport-section">
+      <div class="viewport-wrapper" id="viewport-wrapper">
+        <canvas id="terrain-canvas"></canvas>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loading-overlay">
+          <div class="loading-content">
+            <div class="loading-spinner">
+              <div class="spinner-ring"></div>
+              <div class="spinner-ring spinner-ring-2"></div>
+              <div class="spinner-ring spinner-ring-3"></div>
+            </div>
+            <p class="loading-text" id="loading-text">Initializing Terrain Engine...</p>
+            <div class="loading-bar-wrapper">
+              <div class="loading-bar" id="loading-bar"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Viewport Controls -->
+        <div class="viewport-controls">
+          <button class="vp-btn" id="reset-cam-btn" title="Reset Camera">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M3 12a9 9 0 019-9 9 9 0 010 18A9 9 0 013 12z" stroke="currentColor" stroke-width="2"/><path d="M12 8v4l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+          <button class="vp-btn" id="top-view-btn" title="Top View">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3C7 3 3 7 3 12s4 9 9 9 9-4 9-9-4-9-9-9z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg>
+          </button>
+          <button class="vp-btn" id="screenshot-btn" title="Take Screenshot">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13" r="4" stroke="currentColor" stroke-width="2"/></svg>
+          </button>
+          <button class="vp-btn" id="show-map-btn" title="Show 2D Map">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M9 20l-6-3V4l6 3 6-3 6 3v13l-6-3-6 3z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 4v16M15 4v16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="vp-btn" id="export-btn" title="Export OBJ">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l-3-3m3 3l3-3M5 21h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+
+        <!-- Info HUD -->
+        <div class="hud-card" id="hud-card">
+          <div class="hud-row">
+            <span class="hud-label">Biome</span>
+            <span class="hud-value" id="hud-biome">Alpine</span>
+          </div>
+          <div class="hud-row">
+            <span class="hud-label">Vertices</span>
+            <span class="hud-value" id="hud-vertices">—</span>
+          </div>
+          <div class="hud-row">
+            <span class="hud-label">Seed</span>
+            <span class="hud-value" id="hud-seed">42069</span>
+          </div>
+          <div class="hud-row">
+            <span class="hud-label">Size</span>
+            <span class="hud-value" id="hud-size">256 × 256</span>
+          </div>
+        </div>
+
+
+        <!-- Drag hint -->
+        <div class="drag-hint" id="drag-hint">
+          <svg viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M8 3v8M16 3v8M4 11h16M12 3v18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Drag to rotate · Scroll to zoom
+        </div>
+
+        <!-- Map Modal -->
+        <div class="map-modal hidden" id="map-modal">
+          <div class="map-header">
+            <h3 class="map-title">2D Map</h3>
+            <div class="map-tabs">
+              <button class="map-tab active" id="tab-heightmap">Heightmap</button>
+              <button class="map-tab" id="tab-erosion">Erosion Delta</button>
+              <button class="map-tab" id="tab-features">Features (P3)</button>
+            </div>
+            <button class="close-map-btn" id="close-map-btn">&times;</button>
+          </div>
+          <div class="map-content">
+            <canvas id="noise-map-canvas"></canvas>
+            <div class="map-legend" id="legend-heightmap">
+              <span class="legend-item"><span class="legend-dot" style="background:#ff4444"></span> Settlements</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#4ade80"></span> Vegetation</span>
+            </div>
+            <div class="map-legend" id="legend-erosion" style="display: none;">
+              <span class="legend-item"><span class="legend-dot" style="background:#ff4444"></span> Eroded Material</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#3b82f6"></span> Deposited Sediment</span>
+            </div>
+            <div class="map-legend" id="legend-features" style="display: none;">
+              <span class="legend-item"><span class="legend-dot" style="background:#3b82f6"></span> Rivers (Flow)</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#facc15"></span> Cliffs (Morphological)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Metrics Panel -->
+    <aside class="metrics-panel" id="metrics-panel">
+      <button class="panel-toggle-btn" id="metrics-toggle-btn" title="Toggle Metrics">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+
+      <div class="panel-header">
+        <h2 class="panel-title">Evaluation Metrics</h2>
+        <p class="panel-subtitle">Scientific validation & baselines</p>
+      </div>
+
+      <div class="metrics-container" id="metrics-container">
+        
+        <!-- Phase 1: Heightmap -->
+        <div class="metric-phase" data-phase="1">
+          <div class="phase-header">
+            <span class="phase-num">01</span>
+            <h4 class="phase-name">Heightmap Generation</h4>
+            <div class="phase-score" id="score-p1">--%</div>
+          </div>
+          <div class="phase-progress-track"><div class="phase-progress-bar" id="progress-p1"></div></div>
+          <div class="metric-details">
+            <div class="metric-row">
+              <span class="m-label">Spectral Similarity (Hurst)</span>
+              <span class="m-val" id="m-hurst">--</span>
+            </div>
+            <div class="metric-baseline">
+              Baseline: Pure Noise <span class="b-diff" id="diff-p1">--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase 2: Erosion -->
+        <div class="metric-phase" data-phase="2">
+          <div class="phase-header">
+            <span class="phase-num">02</span>
+            <h4 class="phase-name">Hydraulic Erosion</h4>
+            <div class="phase-score" id="score-p2">--%</div>
+          </div>
+          <div class="phase-progress-track"><div class="phase-progress-bar" id="progress-p2"></div></div>
+          <div class="metric-details">
+            <div class="metric-row">
+              <span class="m-label">Geographic Plausibility</span>
+              <span class="m-val" id="m-plausibility">--</span>
+            </div>
+            <div class="metric-row">
+              <span class="m-label">Feature Richness</span>
+              <span class="m-val" id="m-basins">--</span>
+            </div>
+            <div class="metric-baseline">
+              Baseline: No Erosion <span class="b-diff" id="diff-p2">--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase 3: Features -->
+        <div class="metric-phase" data-phase="3">
+          <div class="phase-header">
+            <span class="phase-num">03</span>
+            <h4 class="phase-name">Feature Extraction</h4>
+            <div class="phase-score" id="score-p3">--%</div>
+          </div>
+          <div class="phase-progress-track"><div class="phase-progress-bar" id="progress-p3"></div></div>
+          <div class="metric-details">
+            <div class="metric-row">
+              <span class="m-label">Flow Consistency</span>
+              <span class="m-val" id="m-flow">--</span>
+            </div>
+            <div class="metric-row">
+              <span class="m-label">Cliff Accuracy</span>
+              <span class="m-val" id="m-cliff">--</span>
+            </div>
+            <div class="metric-baseline">
+              Baseline: Fixed Threshold <span class="b-diff" id="diff-p3">--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase 4: AI Classification -->
+        <div class="metric-phase" data-phase="4">
+          <div class="phase-header">
+            <span class="phase-num">04</span>
+            <h4 class="phase-name">AI Terrain Classification</h4>
+            <div class="phase-score" id="score-p4">--%</div>
+          </div>
+          <div class="phase-progress-track"><div class="phase-progress-bar" id="progress-p4"></div></div>
+          <div class="metric-details">
+            <div class="metric-row">
+              <span class="m-label">Classification Accuracy</span>
+              <span class="m-val" id="m-accuracy">--</span>
+            </div>
+            <div class="metric-row">
+              <span class="m-label">Inference Speed</span>
+              <span class="m-val" id="m-inference">--</span>
+            </div>
+            <div class="metric-baseline">
+              Baseline: Rule-based <span class="b-diff" id="diff-p4">--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase 5: Settlement -->
+        <div class="metric-phase" data-phase="5">
+          <div class="phase-header">
+            <span class="phase-num">05</span>
+            <h4 class="phase-name">Settlement Placement</h4>
+            <div class="phase-score" id="score-p5">--%</div>
+          </div>
+          <div class="phase-progress-track"><div class="phase-progress-bar" id="progress-p5"></div></div>
+          <div class="metric-details">
+            <div class="metric-row">
+              <span class="m-label">Viability Score</span>
+              <span class="m-val" id="m-viability">--</span>
+            </div>
+            <div class="metric-row">
+              <span class="m-label">Defensibility</span>
+              <span class="m-val" id="m-defensibility">--</span>
+            </div>
+            <div class="metric-baseline">
+              Baseline: Random <span class="b-diff" id="diff-p5">--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase 6: Roads -->
+        <div class="metric-phase" data-phase="6">
+          <div class="phase-header">
+            <span class="phase-num">06</span>
+            <h4 class="phase-name">Road Generation</h4>
+            <div class="phase-score" id="score-p6">--%</div>
+          </div>
+          <div class="phase-progress-track"><div class="phase-progress-bar" id="progress-p6"></div></div>
+          <div class="metric-details">
+            <div class="metric-row">
+              <span class="m-label">Traversability</span>
+              <span class="m-val" id="m-traversability">--</span>
+            </div>
+            <div class="metric-row">
+              <span class="m-label">Connectivity</span>
+              <span class="m-val" id="m-connectivity">--</span>
+            </div>
+            <div class="metric-baseline">
+              Baseline: Direct A* <span class="b-diff" id="diff-p6">--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Total System -->
+        <div class="total-metrics-card">
+          <div class="total-label">AGGREGATE SYSTEM SCORE</div>
+          <div class="total-score-row">
+            <div class="total-score" id="total-score">0.00</div>
+            <div class="total-trend" id="total-trend">--</div>
+          </div>
+          <div class="gen-time" id="gen-time">Total Time: 0.0s</div>
+        </div>
+
+      </div>
+    </aside>
+  </main>
+
+  <!-- Three.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+  <!-- OrbitControls -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.134.0/examples/js/controls/OrbitControls.js"></script>
+  <!-- Exporters -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.134.0/examples/js/exporters/OBJExporter.js"></script>
+  <!-- App -->
+  <script src="app.js"></script>
+</body>
+</html>
